@@ -1,0 +1,60 @@
+const express = require("express");
+const app = express();
+const fs = require("fs");
+
+app.use(express.json());
+
+const PORT = 3000;
+
+// Read users
+const getUsers = () => {
+  const data = fs.readFileSync("users.json");
+  return JSON.parse(data);
+};
+
+// Write users
+const saveUsers = (users) => {
+  fs.writeFileSync("users.json", JSON.stringify(users, null, 2));
+};
+
+// GET all users
+app.get("/users", (req, res) => {
+  res.json(getUsers());
+});
+
+// GET user by id
+app.get("/users/:id", (req, res) => {
+  const users = getUsers();
+  const user = users.find(u => u.id == req.params.id);
+  res.json(user || { message: "User not found" });
+});
+
+// POST add user
+app.post("/users", (req, res) => {
+  const users = getUsers();
+  users.push(req.body);
+  saveUsers(users);
+  res.json({ message: "User added successfully" });
+});
+
+// PUT update user
+app.put("/users/:id", (req, res) => {
+  const users = getUsers();
+  const index = users.findIndex(u => u.id == req.params.id);
+  users[index] = req.body;
+  saveUsers(users);
+  res.json({ message: "User updated successfully" });
+});
+
+// DELETE user
+app.delete("/users/:id", (req, res) => {
+  let users = getUsers();
+  users = users.filter(u => u.id != req.params.id);
+  saveUsers(users);
+  res.json({ message: "User deleted successfully" });
+});
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});
